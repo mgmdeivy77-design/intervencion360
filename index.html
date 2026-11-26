@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generador de intervenciones integrales</title>
+<meta name="theme-color" content="#12304A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Intervenciones">
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F1;--card:#fff;--ink:#12304A;--mut:#5B6F7D;--line:#CBD8D3;--sea:#0E6B7A;--mango:#F2B01E;--leaf:#1E7F5C;--bad:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Source Serif 4',Georgia,serif}
+h1,h2,h3,button,label,select,.tag{font-family:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:28px 20px 24px;border-bottom:6px solid var(--mango)}
+header h1{margin:0 0 6px;font-size:clamp(24px,5vw,38px);line-height:1.1;max-width:20ch}
+header p{margin:0;max-width:62ch;color:#cfe0e6}
+main{max-width:1100px;margin:0 auto;padding:20px;display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:900px){main{grid-template-columns:320px 1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel h2{margin:0 0 10px;font-size:18px}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+textarea,input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{cursor:pointer;border:0;border-radius:6px;padding:10px 14px;font-size:15px;font-weight:700;background:var(--sea);color:#fff}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.go{background:var(--mango);color:var(--ink);width:100%;margin-top:16px;padding:13px;font-size:16px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.proj{display:flex;gap:6px;align-items:center;margin:6px 0}
+.proj button:first-child{flex:1;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj button+button{padding:8px 10px;background:#fff;color:var(--bad);border:1px solid var(--line)}
+#prog{display:none;margin:0 0 16px}
+#prog .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+#prog .bar i{display:block;height:100%;width:0;background:var(--leaf);transition:width .3s}
+#prog p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+#err{display:none;background:#fdeceb;border:1px solid var(--bad);color:var(--bad);padding:10px 12px;border-radius:6px;margin-bottom:14px;font-size:15px}
+.empty{color:var(--mut);padding:30px 10px;text-align:center}
+.sec-card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sea);border-radius:10px;padding:14px 18px;margin-bottom:14px}
+.sec-card.manual{border-left-color:var(--mango)}
+.sec-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.sec-head h3{margin:0;font-size:18px}
+.tag{font-size:12px;background:var(--bg);padding:2px 8px;border-radius:10px;margin-left:8px;font-weight:500}
+.sec-head div button{padding:6px 10px;font-size:13px;margin-left:4px}
+.md table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;display:block;overflow-x:auto}
+.md table.fx{display:table;margin:0;font-size:inherit}
+.md table.fx td,.md table.fx th{border:0;padding:0}
+@media(max-width:700px){.md table.fx2>tbody>tr>td{display:block;width:100%!important;padding:0!important}}
+.md th,.md td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.md th{background:var(--bg)}
+.md h1,.md h2,.md h3,.md h4{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.25}
+.md{max-width:78ch}
+.wl{border-bottom:1px solid #6b7c88;height:1.9em;margin:2px 0}
+.md blockquote{margin:12px 0;padding:8px 14px;border-left:5px solid var(--mango);background:#FFF6DB;border-radius:0 8px 8px 0}
+.md blockquote p{margin:6px 0}
+.md figure.gf{margin:14px 0}
+.md figure.gf svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+.edit{min-height:320px;font-size:14px;font-family:ui-monospace,Consolas,monospace}
+.export{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.export span{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:700;margin-right:4px}
+small{color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Generador de intervenciones integrales</h1>
+  <p>Escribe una necesidad y obtén un programa por sesiones con guía del facilitador y manual del participante, pensado para Centros de Desarrollo Integral, iglesias socias y comunidades de República Dominicana.</p>
+</header>
+<main>
+  <aside>
+    <div class="panel">
+      <h2>Nueva intervención</h2>
+      <label for="need">Idea o necesidad <small>(opcional si adjuntas un documento)</small></label>
+      <textarea id="need" placeholder="Ej.: Adolescentes de 12 a 14 años con baja autoestima y riesgo de deserción escolar en un barrio de Santo Domingo Este"></textarea>
+      <label for="file">Adjuntar documento (opcional)</label>
+      <input id="file" type="file">
+      <button type="button" class="sec" id="attx" style="display:none;margin-top:6px;padding:6px 10px;font-size:13px">Quitar archivo</button>
+      <small>PDF, Word (.docx), texto, Markdown o imagen, hasta 12 MB. Si también escribes una idea, esa tiene prioridad. El contenido se envía a Gemini para analizarlo.</small>
+      <div class="row">
+        <div><label for="age">Grupo de edad</label><select id="age"><option>Madres embarazadas</option><option>Bebés y niños de 1 a 4 años (con sus cuidadores)</option><option>6 a 8 años</option><option>9 a 11 años</option><option selected>12 a 14 años</option><option>15 a 18 años</option><option>19 a 24 años</option><option>Familias y cuidadores</option><option>Pastores y líderes de iglesias socias</option><option>Personal del centro de desarrollo</option><option>Líderes comunitarios</option></select></div>
+        <div><label for="ses">Sesiones</label><select id="ses"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="dur">Duración</label><select id="dur"><option value="60">60 min</option><option value="90" selected>90 min</option><option value="120">120 min</option></select></div>
+        <div><label for="grp">Tamaño del grupo</label><input id="grp" type="number" min="3" value="15"></div>
+      </div>
+      <div class="row">
+        <div><label for="zone">Zona</label><select id="zone"><option>Urbana</option><option>Periurbana</option><option>Rural</option><option>Batey</option></select></div>
+        <div><label for="bud">Presupuesto</label><select id="bud"><option>Mínimo</option><option selected>Bajo</option><option>Medio</option></select></div>
+      </div>
+      <label for="prov">Provincia o comunidad</label>
+      <input id="prov" placeholder="Ej.: Santo Domingo Este, Los Mina">
+      <div class="row">
+        <div><label for="lit">Lectoescritura</label><select id="lit"><option>Baja</option><option selected>Media</option><option>Alta</option></select></div>
+        <div><label for="fac">Facilitadores</label><select id="fac"><option>Voluntarios nuevos</option><option selected>Con experiencia</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="spi">Componente espiritual</label><select id="spi"><option>Integrado</option><option>Opcional</option></select></div>
+        <div><label for="ret">Jornada comunitaria</label><select id="ret"><option>Sí</option><option>No</option></select></div>
+      </div>
+      <label for="mode">Solicitudes a Gemini</label>
+      <select id="mode"><option value="ahorro" selected>Ahorro: agrupa sesiones (unas 10 llamadas)</option><option value="det">Detallado: una llamada por sesión (más llamadas)</option></select>
+      <small>Con la cuota gratuita de Gemini usa “Ahorro”.</small>
+      <label for="vis">Gráficos y ejemplos</label>
+      <select id="vis"><option value="si" selected>Incluir gráficos y ejemplos</option><option value="no">Solo texto</option></select>
+      <button class="go" id="go">Generar intervención completa</button>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>Conexión con Gemini</h2>
+      <label for="key">Clave de API de Gemini</label>
+      <input id="key" type="password" placeholder="Pega tu clave" autocomplete="off">
+      <label for="model">Modelo</label>
+      <input id="model" value="gemini-2.5-flash">
+      <small>La clave se guarda solo en este navegador.</small>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>Proyectos guardados</h2>
+      <div id="projs"><small>Aún no hay proyectos guardados.</small></div>
+      <div class="row" style="margin-top:12px"><button class="sec" id="pexp" type="button">Exportar copia</button><button class="sec" id="pimpb" type="button">Importar copia</button></div>
+      <input id="pimp" type="file" hidden>
+      <small>Los proyectos viven solo en este navegador y en esta dirección web. Exporta una copia para pasarlos a otro dispositivo o dirección. La clave de API no se incluye.</small>
+    </div>
+  </aside>
+  <section>
+    <div id="err" role="alert"></div>
+    <div id="prog"><div class="bar"><i></i></div><p></p></div>
+    <div id="out"><div class="empty">Escribe una necesidad y pulsa “Generar intervención completa”. La generación tarda varios minutos porque cada sesión se redacta por separado.</div></div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const SYS = `Eres un diseñador experto de intervenciones de desarrollo integral y discipulado juvenil y comunitario en República Dominicana. Escribes en español dominicano claro y respetuoso. CONTEXTO QUE DEBES APLICAR SIEMPRE:
+1) República Dominicana: lenguaje, ejemplos, comida, música, deportes, fiestas y realidades de barrios, zonas rurales y bateyes; costos en pesos dominicanos (DOP).
+2) Compassion Internacional: enfoque holístico centrado en el niño y el joven, con cuatro dimensiones (cognitiva, física, socioemocional, espiritual) y etapas de desarrollo por edad. Protección infantil: siempre dos adultos presentes, espacios visibles, qué hacer ante una revelación de abuso, ruta de reporte al protocolo del centro.
+3) Centros de Desarrollo Integral: ejecutable con su personal, tutores y espacios.
+4) Iglesias socias: rol de voluntarios, espacio y acompañamiento espiritual, sin condicionar la ayuda social.
+5) Trabajo comunitario: familias, líderes, escuelas y aliados locales.
+6) Extrema pobreza: recursos mínimos, sin internet ni tecnología; considerar hambre, inseguridad, trabajo infantil, falta de documentos, violencia y migración; evitar toda dinámica que humille o exponga la pobreza del participante.
+7) Desarrollo integral: cada sesión incluye al menos una actividad por dimensión.
+8) Pertenencia local: identidad, orgullo del barrio, vínculos y mapeo de recursos locales.
+REGLAS: contenido concreto y completo, sin “etc.” ni secciones pendientes. No inventes datos, estadísticas ni leyes; si algo requiere verificación escribe “Por verificar”. Las citas bíblicas deben ser textos reales, con referencia exacta, usados según su contexto literario y la intención del autor, sin sesgo denominacional; no fuerces un texto que no respalde el punto. En temas de salud mental no diagnostiques; ante riesgo, deriva a profesionales. Tono digno y esperanzador, nunca paternalista. Responde en Markdown (títulos con #, listas, tablas). Para los espacios de escritura usa solo una línea de guiones bajos de máximo 40 caracteres por cada renglón, y como máximo 3 renglones seguidos; nunca repitas líneas de guiones, puntos o guiones bajos más allá de eso. RECURSOS VISUALES Y EJEMPLOS cuando se pidan: los diagramas NO se dibujan con SVG; se describen con JSON dentro de un bloque que abre con una línea que contiene solo \`\`\`diagrama y cierra con una línea que contiene solo \`\`\`, y la aplicación los dibuja y acomoda el texto sola. Formatos: {"tipo":"flujo","titulo":"Título corto","pasos":[{"t":"Título corto","d":"Descripción breve","i":"🙂","c":"a"}]} para procesos, teorías de cambio, rutas y protocolos (de 3 a 8 pasos en orden); {"tipo":"ciclo","titulo":"Título","centro":"Palabra central","pasos":[ ... ]} para procesos que se repiten (de 3 a 6 pasos); {"tipo":"columnas","titulo":"Título","columnas":[{"t":"Título","items":["Punto uno","Punto dos"],"c":"b"}]} para comparaciones, antes y después o listas agrupadas (2 o 3 columnas, máximo 5 items cada una). Reglas: "t" máximo 4 palabras; "d" y cada item máximo 12 palabras; "i" es un solo emoji opcional; "c" es el color opcional: "a" azul claro, "b" amarillo, "c" verde, sin "c" queda blanco; JSON válido, sin comas finales, sin comentarios y sin ningún texto dentro del bloque fuera del JSON. Los EJEMPLOS van en recuadro con formato de cita Markdown (cada línea empieza con "> " y la primera con **Ejemplo:**), deben ser realistas para República Dominicana, claramente ilustrativos (personajes y casos ficticios con nombres dominicanos comunes) y sin estadísticas inventadas. No uses saludos ni comentarios fuera del contenido.`;
+
+let S = newProj();
+function newProj(){return {id:Date.now(),title:"",need:"",p:{},nombre:"",lema:"",cal:[],secs:[]}}
+
+/* ---------- Gemini ---------- */
+function waitSecs(msg){const m=msg.match(/retry in ([0-9hms.]+)/i);if(!m)return null;const x=m[1];const h=+(x.match(/(\d+)h/)||[0,0])[1],mi=+(x.match(/(\d+)m(?!s)/)||[0,0])[1],se=+(x.match(/([\d.]+)s/)||[0,0])[1];return h*3600+mi*60+se}
+async function gem(prompt, json, extra){
+  const key = $("key").value.trim();
+  if(!key) throw new Error("Falta la clave de API de Gemini. Pégala en el panel “Conexión con Gemini”.");
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent($("model").value.trim()) + ":generateContent?key=" + encodeURIComponent(key);
+  const body = {systemInstruction:{parts:[{text:SYS}]},contents:[{role:"user",parts:[...(extra||[]),{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:24000}};
+  if(json) body.generationConfig.responseMimeType = "application/json";
+  let last,fatal=false,waits=0;
+  for(let t=1;t<=3;t++){
+    try{
+      const r = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      const d = await r.json();
+      if(!r.ok) throw new Error((d.error&&d.error.message)||("Error HTTP "+r.status));
+      const c = d.candidates&&d.candidates[0];
+      const txt = c&&c.content&&c.content.parts?c.content.parts.map(x=>x.text||"").join(""):"";
+      if(!txt) throw new Error("Gemini devolvió una respuesta vacía.");
+      if(json){return JSON.parse(txt.replace(/```json|```/g,"").trim())}
+      return txt.trim();
+    }catch(e){last=e;
+      if(/API key|permission|403|401/i.test(e.message))break;
+      if(/quota|RESOURCE_EXHAUSTED|rate limit/i.test(e.message)){
+        const w=waitSecs(e.message);
+        if(w!==null&&w<=120&&waits<8){waits++;t--;
+          for(let k=Math.ceil(w)+2;k>0;k--){$("prog").style.display="block";$("prog").querySelector("p").textContent="Límite por minuto de Gemini alcanzado. Reanudando en "+k+" s…";await new Promise(r=>setTimeout(r,1000))}
+          continue}
+        const lim=(e.message.match(/limit: (\d+)/)||[])[1];
+        const hh=w===null?null:Math.floor(w/3600),mm=w===null?null:Math.floor((w%3600)/60);
+        last=new Error("Se agotó la cuota de Gemini para este modelo"+(lim?" (límite de "+lim+" solicitudes)":"")+(w===null?".":". Se renueva en unas "+hh+" h "+mm+" min.")+" Para seguir ahora: cambia el modelo en “Conexión con Gemini”, usa una clave de otro proyecto de Google o activa la facturación en Google AI Studio.");
+        fatal=true;break}
+      await new Promise(r=>setTimeout(r,1500*t))}
+  }
+  if(fatal)throw last;
+  if(last instanceof TypeError) throw new Error("No hay conexión con Gemini (Failed to fetch). Abre este archivo en Chrome o Safari desde tu dispositivo, no dentro de la vista previa de Claude. Revisa también tu internet y desactiva bloqueadores de anuncios para este archivo.");
+  throw new Error("No se pudo generar: "+last.message);
+}
+
+/* ---------- Prompts ---------- */
+function feriaAg(){
+  let d=S.fx;
+  if(!d){const f=S.secs.find(x=>x.key==="feria");d=f&&parseFx(f.md)}
+  if(!d||!Array.isArray(d.agenda)||!d.agenda.length)return "";
+  return "\nAGENDA BASE DE LA FICHA (úsala como estructura de cada sesión): "+d.agenda.map(a=>a.min+" min: "+a.t).join("; ");
+}
+function ctx(){
+  const p=S.p;
+  const adulto=/Pastores|Personal|Líderes|Familias/.test(p.age)?"\nAUDIENCIA ADULTA: el grupo son adultos ("+p.age+"). Adapta lenguaje, dinámicas y ejemplos a adultos y a su rol (formación, capacitación y práctica aplicada a su ministerio, trabajo o liderazgo); no uses juegos infantiles ni lenguaje juvenil. Si el rol implica trabajar con niños y jóvenes, incluye formación en protección infantil y cómo transferir lo aprendido a su equipo o comunidad.":"";
+  let temprana="";
+  if(/embarazadas/.test(p.age)) temprana="\nAUDIENCIA GESTANTES: las participantes son madres embarazadas (incluye adolescentes y mujeres sin pareja o sin red de apoyo). Diseña sesiones sobre cuidado prenatal, nutrición con alimentos accesibles en RD, preparación para el parto, vínculo y apego con el bebé, lactancia, salud emocional y red de apoyo, registro de nacimiento y servicios locales. No des indicaciones médicas específicas: orienta a control prenatal con personal de salud y a señales de alarma que requieren atención inmediata. Deriva los temas de salud mental, violencia de pareja y abuso a profesionales y al protocolo del centro. Trato digno, sin juicio ni culpa. El manual va dirigido a la madre y puede incluir espacio para un diario del embarazo. La comida o convivio debe ser nutritivo y de bajo costo.";
+  if(/1 a 4/.test(p.age)) temprana="\nAUDIENCIA PRIMERA INFANCIA: el grupo son bebés y niños de 1 a 4 años acompañados de sus madres, padres o cuidadores. Las sesiones son de juego y estimulación guiada con el cuidador presente en todo momento (no se separa al niño del cuidador); trabaja apego, lenguaje, motricidad, juego con materiales caseros o reciclados, alimentación y nutrición con alimentos accesibles, higiene, sueño, crianza con ternura y disciplina positiva, seguimiento del desarrollo, vacunación y señales de alerta que requieren atención médica. No diagnostiques: orienta a pediatría y servicios de salud. Cada actividad debe ser segura para esa edad (sin piezas pequeñas que puedan tragarse). El manual va dirigido al cuidador, en lenguaje sencillo, con juegos y actividades para hacer en casa. Mantén el protocolo de protección infantil.";
+  return `NECESIDAD: ${S.need}${adulto}${temprana}${S.brief?"\nDOCUMENTO ADJUNTO ("+S.docName+"): basa la intervención en esta información y respétala; las indicaciones escritas por el usuario tienen prioridad.\n"+S.brief:""}
+GRUPO: ${p.age}. SESIONES: ${p.ses}. DURACIÓN: ${p.dur} min. TAMAÑO DEL GRUPO: ${p.grp}. ZONA: ${p.zone}${p.prov?" ("+p.prov+")":""}. PRESUPUESTO: ${p.bud}. LECTOESCRITURA: ${p.lit}. FACILITADORES: ${p.fac}. COMPONENTE ESPIRITUAL: ${p.spi}. JORNADA COMUNITARIA: ${p.ret}.
+PROGRAMA: ${S.nombre} — ${S.lema}
+CALENDARIO: ${JSON.stringify(S.cal)}${feriaAg()}`;
+}
+const V=t=>S.p.vis==="no"?"":t;
+const spiNote = () => S.p.spi==="Integrado" ? "Incluye texto bíblico base con referencia exacta y su contexto." : "El componente espiritual es opcional: ofrécelo en un recuadro “Si el grupo lo desea”.";
+const P = {
+  feria:()=>`${ctx()}\n\nRedacta la FICHA DE INTERVENCIÓN en el formato de la Feria de intervenciones 2026, que tiene estas láminas: (1) vista rápida de la intervención, (2) agenda de encuentro, (3) hitos de la intervención, (4) calendario de registros de monitoreo y evaluación. Responde SOLO con un bloque que abre con una línea que contiene solo \`\`\`feria y cierra con una línea que contiene solo \`\`\`, con un único objeto JSON válido (sin comentarios ni comas finales) con esta forma: {"vista":{"resultado":"frase corta del resultado esperado en niños, jóvenes o adultos","area":"área de resultado","categoria":"categoría de necesidades","grupo":"grupo meta con edades","objetivo":"objetivo principal en una frase","tiempo":"frecuencia, duración de cada reunión y número de semanas","participantes":"tamaño de los grupos, líder y ayudantes","lugar":"dónde se implementa","materiales":["material 1","material 2"],"presupuesto":"orientación presupuestaria"},"agenda":[{"min":5,"t":"actividad"}],"hitos":[{"fase":"Inicio","titulo":"Intervención de configuración","items":["tarea"]},{"fase":"Semanalmente","titulo":"…","items":["…"]},{"fase":"Mensual","titulo":"…","items":["…"]},{"fase":"Línea final","titulo":"…","items":["…"]}],"registros":[{"quien":"Participantes","t":"Registro inicial","cuando":[0],"nota":"cómo se completa"}],"notas":["nota sobre la frecuencia o forma de los registros"],"porVerificar":["dato o término oficial que el equipo debe confirmar"]}. Reglas: la vista usa los datos del programa (${S.p.ses} sesiones de ${S.p.dur} minutos, grupo de ${S.p.grp} participantes, ${S.p.age}, zona ${S.p.zone}); "area" y "categoria" deben corresponder con la necesidad y estar redactadas con el estilo de la Feria (por ejemplo "Crecimiento en Cristo"); si no estás seguro de la terminología oficial de Compassion, usa un nombre descriptivo y anótalo en "porVerificar"; "materiales" incluye la guía del facilitador, el manual del participante y los documentos de seguimiento y evaluación; "presupuesto" no inventa cifras (describe fuentes y rubros, y si das un monto en DOP márcalo como estimación por verificar); la "agenda" tiene de 8 a 12 bloques y sus minutos suman EXACTAMENTE ${S.p.dur}, e incluye comida o convivio, debate y cierre; "hitos" tiene las 4 fases del ejemplo con 2 a 5 tareas cada una; "registros" tiene de 6 a 8 registros, con "quien" igual a Participantes, Iglesia socia o Facilitador, y "cuando" como lista de números donde 0 es la fase inicial, 1 a ${S.p.ses} son las semanas y ${S.p.ses+1} es la fase final; no repitas la misma información entre láminas (la agenda no repite la vista rápida, los hitos describen tareas y el calendario de registros solo indica quién y cuándo, con "nota" únicamente si aporta algo nuevo como el medio de registro); incluye registro inicial, intermedio y final de participantes, registro semanal de la iglesia socia con asistencia, registro final de la iglesia socia, registro final del facilitador y una lista de verificación de supervisión hacia la mitad del programa.`,
+  marco:()=>`${ctx()}\n\nRedacta el MARCO de la intervención. La ficha de vista general (formato Feria 2026) ya contiene el nombre, el lema, el grupo meta, el objetivo principal, el tiempo, los participantes, el lugar, los materiales, la orientación presupuestaria y el recorrido de sesiones: NO los repitas, ni escribas otra ficha, otro resumen general ni un calendario de sesiones. Incluye solo estas secciones: Justificación y problema central (causas y consecuencias); Teoría de cambio; Objetivos específicos SMART por cada una de las cuatro dimensiones (no escribas un objetivo general: ese es el objetivo principal de la ficha); Resultados esperados; Perfil de entrada y de salida.${V(" Incluye un gráfico en bloque diagrama de la teoría de cambio (de la situación actual a los resultados esperados) y un recuadro de EJEMPLO de un participante típico y ficticio antes y después del programa.")}`,
+  ses:ns=>{ns=[].concat(ns);const t=n=>(S.cal[n-1]||{}).titulo||"";const lista=ns.map(n=>"sesión "+n+" ("+t(n)+")").join(", ");
+    return `${ctx()}\n\nRedacta ${ns.length>1?"COMPLETAS, una tras otra y cada una con su propio encabezado de nivel 1 (# Sesión N: título), las sesiones":"COMPLETA la"} ${lista} para la GUÍA DEL FACILITADOR. Cada sesión debe incluir íntegramente, sin abreviar ni remitir a otra sesión: objetivo; texto base (${spiNote()}); materiales con alternativas de bajo costo; tiempos minuto a minuto que sigan la agenda base de la ficha (mismos bloques y minutos cuando esté disponible) y sumen ${S.p.dur} minutos, detallando solo el contenido específico de cada bloque; bienvenida y rompehielos; comida o convivio adaptado al presupuesto; charla con guion completo palabra por palabra; mínimo 5 preguntas de discusión con respuestas guía; dinámica práctica con instrucciones paso a paso; una actividad por cada dimensión (cognitiva, física, socioemocional, espiritual); compromiso para la semana; cierre; adaptaciones para baja lectoescritura y para participantes con discapacidad; señales de alerta y qué hacer.${V(" Además, por cada sesión incluye UN diagrama que ayude a entender la charla (esquema, ciclo, escala, comparación o mapa) y al menos dos recuadros de EJEMPLO aplicados a la vida diaria dominicana: uno para la charla y otro para la dinámica.")}`},
+  fam:()=>`${ctx()}\n\nRedacta el PLAN DE INVOLUCRAMIENTO FAMILIAR Y COMUNITARIO: encuentros con familias (fechas relativas, objetivo y agenda de cada uno), proyecto de servicio a la comunidad${S.p.ret==="Sí"?" y jornada comunitaria completa con programa y logística":""}, mapeo de aliados locales (escuelas, junta de vecinos, salud, iglesias, negocios) con plantilla para completar, y rol de la iglesia socia sin condicionar la ayuda social.`,
+  guia:()=>`${ctx()}\n\nRedacta la GUÍA GENERAL DEL FACILITADOR: cómo usar el programa; perfil y capacitación del facilitador (agenda de una capacitación de medio día); preparación del espacio; manejo de grupo; manejo de conflictos; temas sensibles (abuso, violencia, duelo, ideación suicida: derivar siempre a profesionales y al protocolo del centro); protocolo de protección infantil paso a paso; rol del tutor y de la iglesia; ruta de referencia a servicios locales con espacios para anotar contactos; checklist semanal antes, durante y después de cada sesión.${V(" Incluye un diagrama con el flujo paso a paso del protocolo de protección y un recuadro de EJEMPLO de cómo actuar ante una revelación, sin detalles gráficos.")}`,
+  fg:()=>`${ctx()}\n\nRealiza DOS entregas, en orden, cada una con su propio título de nivel 1. (1) “# Familias y comunidad”: PLAN DE INVOLUCRAMIENTO FAMILIAR Y COMUNITARIO con encuentros con familias (fechas relativas, objetivo y agenda de cada uno), proyecto de servicio a la comunidad${S.p.ret==="Sí"?" y jornada comunitaria completa con programa y logística":""}, mapeo de aliados locales (escuelas, junta de vecinos, salud, iglesias, negocios) con plantilla para completar, y rol de la iglesia socia sin condicionar la ayuda social. (2) “# Guía general del facilitador”: cómo usar el programa; perfil y capacitación del facilitador (agenda de una capacitación de medio día); preparación del espacio; manejo de grupo; manejo de conflictos; temas sensibles (abuso, violencia, duelo, ideación suicida: derivar siempre a profesionales y al protocolo del centro); protocolo de protección infantil paso a paso; rol del tutor y de la iglesia; ruta de referencia a servicios locales con espacios para anotar contactos; checklist semanal antes, durante y después de cada sesión.${V(" Incluye un diagrama con el flujo paso a paso del protocolo de protección y un recuadro de EJEMPLO de cómo actuar ante una revelación, sin detalles gráficos.")}`,
+  me:()=>`${ctx()}\n\nRedacta tres partes SIN repetir lo que ya está en la ficha de la Feria (agenda, hitos, calendario de registros y orientación presupuestaria general): 1) MONITOREO Y EVALUACIÓN: indicadores por dimensión, instrumentos con las preguntas escritas (encuesta de entrada y de salida, rúbrica de observación, historias de cambio), línea base y responsable de cada instrumento; para los momentos y la frecuencia remite al calendario de la ficha sin copiarlo. 2) PRESUPUESTO Y LOGÍSTICA: tabla de materiales y costo estimado en DOP por sesión y total (estimaciones por verificar), roles y cronograma de preparación; no repitas la orientación presupuestaria general de la ficha. 3) SOSTENIBILIDAD Y SEGUIMIENTO: continuidad después de la última sesión, mentoría, grupos de seguimiento y graduación.`,
+  mint:()=>`${ctx()}\n\nRedacta el inicio del MANUAL DEL PARTICIPANTE, dirigido directamente al participante en lenguaje claro y cercano para ${S.p.age} con lectoescritura ${S.p.lit.toLowerCase()}: bienvenida, cómo usar el manual, acuerdos del grupo, ficha personal (“Quién soy y de dónde vengo”) con espacios para escribir o dibujar, y mi mapa de la comunidad (espacio para dibujar). Usa líneas ______ como espacios de escritura.`,
+  man:ns=>{ns=[].concat(ns);const t=n=>(S.cal[n-1]||{}).titulo||"";const lista=ns.map(n=>"sesión "+n+" ("+t(n)+")").join(", ");
+    return `${ctx()}\n\nRedacta ${ns.length>1?"las páginas, una tras otra y cada una con su encabezado de nivel 1 (# Sesión N: título), del":"la página del"} MANUAL DEL PARTICIPANTE para ${lista}, dirigidas al participante: resumen de lo que viviremos, idea central en palabras sencillas, ${S.p.spi==="Integrado"?"texto bíblico con su referencia, ":""}preguntas de reflexión con espacios ______ para escribir, un espacio para dibujar o completar, mi reto de la semana y un cierre de ánimo. Cada sesión debe caber en dos páginas.${V(" Incluye por sesión un diagrama sencillo y un recuadro de EJEMPLO resuelto de cómo responder o aplicar el reto, con personajes ficticios.")}`},
+  mfin:()=>`${ctx()}\n\nRedacta el cierre del MANUAL DEL PARTICIPANTE: glosario de 12 palabras clave en lenguaje sencillo, mi plan de metas (ficha con espacios para escribir), mensaje de graduación, y un certificado de finalización con espacios para nombre, fecha y firmas.`
+};
+
+/* ---------- Generación ---------- */
+function prog(pct,msg){$("prog").style.display="block";$("prog").querySelector("i").style.width=pct+"%";$("prog").querySelector("p").textContent=msg}
+function showErr(m){const e=$("err");e.textContent=m;e.style.display=m?"block":"none"}
+function addSec(key,title,group,md,n){S.secs.push({key,title,group,md,n});render();save()}
+
+function planFor(){
+  const N=S.p.ses,t=n=>(S.cal[n-1]||{}).titulo||"",ahorro=S.p.mode!=="det";
+  const g=ahorro?(S.p.dur==="120"?2:3):1,groups=[];
+  for(let n=1;n<=N;n+=g){const a=[];for(let k=n;k<n+g&&k<=N;k++)a.push(k);groups.push(a)}
+  const nm=(sg,pl,a)=>(a.length>1?pl+" "+a[0]+" a "+a[a.length-1]:sg+" "+a[0])+": "+a.map(t).join(" · ");
+  const pl=[{key:"feria",title:"Ficha de intervención (formato Feria 2026)",group:"guia"},{key:"marco",title:"Marco de la intervención",group:"guia"},{key:"agenda",title:"Agenda de encuentro",group:"guia"}];
+  groups.forEach(a=>pl.push({key:"ses",title:nm("Sesión","Sesiones",a),group:"guia",n:a}));
+  if(ahorro)pl.push({key:"fg",title:"Familias, comunidad y guía general del facilitador",group:"guia"});
+  else pl.push({key:"fam",title:"Familias y comunidad",group:"guia"},{key:"guia",title:"Guía general del facilitador",group:"guia"});
+  pl.push({key:"me",title:"Monitoreo, presupuesto y sostenibilidad",group:"guia"},{key:"hitos",title:"Hitos y calendario de registros",group:"guia"},{key:"mint",title:"Manual: bienvenida y ficha personal",group:"manual"});
+  groups.forEach(a=>pl.push({key:"man",title:nm("Manual, sesión","Manual, sesiones",a),group:"manual",n:a}));
+  pl.push({key:"mfin",title:"Manual: glosario, metas y certificado",group:"manual"});
+  return pl;
+}
+let running=false;
+window.addEventListener("beforeunload",e=>{if(running){e.preventDefault();e.returnValue=""}});
+async function runPlan(){
+  if(running||!S.plan)return;
+  running=true;showErr("");$("go").disabled=true;render();
+  const total=S.plan.length;
+  try{
+    while(S.secs.length<total){
+      const st=S.plan[S.secs.length],k=S.secs.length+1;
+      prog(Math.round((k-1)/total*100),"Redactando: "+st.title+" ("+k+" de "+total+")…");
+      let md;
+      if(st.key==="feria"){await genFx();md=fxMd("vista")}
+      else if(st.key==="agenda"||st.key==="hitos"){if(!S.fx)await genFx();md=fxMd(st.key)}
+      else md=cleanMd(await gem(P[st.key](st.n)));
+      S.secs.push({key:st.key,title:st.title,group:st.group,md,n:st.n});
+      render();save();
+    }
+    prog(100,"Intervención completa. Revisa, edita y exporta.");
+  }catch(e){showErr(e.message+" Lo generado hasta aquí quedó guardado. Pulsa “Retomar generación” para continuar donde se quedó.")}
+  running=false;$("go").disabled=false;render();
+}
+const FERIA_T="Ficha de intervención (formato Feria 2026)",MARCO_T="Marco de la intervención",AGENDA_T="Agenda de encuentro",HITOS_T="Hitos y calendario de registros";
+function parseFx(md){
+  const m=String(md).match(/```feria\s*([\s\S]*?)```/);if(!m)return null;
+  try{return JSON.parse(m[1].trim().replace(/,\s*([}\]])/g,"$1"))}catch(e){return null}
+}
+async function genFx(){
+  const d=parseFx(await gem(P.feria()));
+  if(!d||!d.vista)throw new Error("Gemini no devolvió la ficha con el formato esperado. Inténtalo de nuevo.");
+  S.fx=d;
+}
+function fxMd(k){
+  const d=S.fx||{};
+  const o=k==="vista"?{vista:d.vista,porVerificar:d.porVerificar}:k==="agenda"?{agenda:d.agenda}:{hitos:d.hitos,registros:d.registros,notas:d.notas};
+  return "```feria\n"+JSON.stringify(o)+"\n```";
+}
+function insertStep(p,step,sec){S.plan.splice(p,0,step);if(p<=S.secs.length)S.secs.splice(p,0,sec)}
+async function regenFx(){
+  if(running)return;
+  showErr("");running=true;prog(50,"Regenerando la ficha, la agenda y los hitos…");
+  try{
+    await genFx();
+    S.secs.forEach(x=>{if(x.key==="feria")x.md=fxMd("vista");if(x.key==="agenda")x.md=fxMd("agenda");if(x.key==="hitos")x.md=fxMd("hitos")});
+    save();prog(100,"Ficha, agenda e hitos regenerados.");
+  }catch(e){showErr(e.message)}
+  running=false;render();
+}
+function necesitaUpd(){return !!(S.cal&&S.cal.length)&&S.fmt!==2}
+function updBanner(){
+  if(running||!necesitaUpd())return "";
+  return `<div class="sec-card" style="border-left-color:var(--mango)"><div class="sec-head"><h3>Este proyecto usa el formato anterior</h3><button data-upd="1">Actualizar al formato nuevo</button></div><small>La ficha pasa a ser solo la vista general (con el recorrido de sesiones), la agenda y los hitos van en su propia sección y el marco se rehace sin información repetida. Usa hasta 2 llamadas a Gemini y no toca las sesiones ya generadas.</small></div>`;
+}
+async function actualizar(){
+  if(running||!necesitaUpd())return;
+  if(!S.plan){showErr("Este proyecto es de una versión muy antigua y no se puede actualizar. Genera una intervención nueva.");return}
+  showErr("");running=true;render();
+  try{
+    const f=S.secs.find(x=>x.key==="feria");
+    if(!S.fx){const old=f?parseFx(f.md):null;if(old&&old.agenda)S.fx=old}
+    if(!S.fx){prog(25,"Generando la ficha en formato Feria 2026…");await genFx()}
+    if(f)f.md=fxMd("vista");
+    else insertStep(0,{key:"feria",title:FERIA_T,group:"guia"},{key:"feria",title:FERIA_T,group:"guia",md:fxMd("vista"),n:null});
+    if(!S.plan.some(x=>x.key==="agenda")){
+      const p=S.plan.findIndex(x=>x.key==="marco")+1;
+      insertStep(p,{key:"agenda",title:AGENDA_T,group:"guia"},{key:"agenda",title:AGENDA_T,group:"guia",md:fxMd("agenda"),n:null});
+    }
+    if(!S.plan.some(x=>x.key==="hitos")){
+      const q=S.plan.findIndex(x=>x.key==="me"),p=q<0?S.plan.length:q+1;
+      insertStep(p,{key:"hitos",title:HITOS_T,group:"guia"},{key:"hitos",title:HITOS_T,group:"guia",md:fxMd("hitos"),n:null});
+    }
+    S.plan.forEach(x=>{if(x.key==="marco")x.title=MARCO_T});
+    const mi=S.secs.findIndex(x=>x.key==="marco");
+    if(mi>=0){
+      prog(65,"Rehaciendo el marco sin información repetida…");
+      S.secs[mi].md=cleanMd(await gem(P.marco()));S.secs[mi].title=MARCO_T;
+    }
+    S.fmt=2;save();render();
+    prog(100,"Proyecto actualizado. Si faltan partes, pulsa “Retomar generación”.");
+  }catch(e){save();showErr(e.message+" Puedes intentarlo de nuevo con “Actualizar al formato nuevo”.")}
+  running=false;render();
+}
+async function generate(){
+  showErr("");
+  if(running)return;
+  const typed=$("need").value.trim();
+  if(!typed&&!ATT){showErr("Escribe una idea o necesidad, o adjunta un documento.");return}
+  S=newProj();S.need=typed;S.fmt=2;
+  S.p={age:$("age").value,ses:+$("ses").value,dur:$("dur").value,grp:$("grp").value,zone:$("zone").value,prov:$("prov").value.trim(),bud:$("bud").value,lit:$("lit").value,fac:$("fac").value,spi:$("spi").value,ret:$("ret").value,mode:$("mode").value,vis:$("vis").value};
+  render();$("go").disabled=true;
+  try{
+    if(ATT){
+      prog(2,"Leyendo el documento adjunto…");
+      const parts=ATT.kind==="inline"?[{inline_data:{mime_type:ATT.mime,data:ATT.b64}}]:[{text:"CONTENIDO DEL DOCUMENTO “"+ATT.name+"”:\n"+ATT.text}];
+      const r=await gem("Analiza el documento adjunto para diseñar una intervención de desarrollo integral."+(typed?" Indicaciones del usuario (tienen prioridad): "+typed:"")+"\nDevuelve SOLO un JSON {\"necesidad\":\"una frase con la necesidad o idea central\",\"resumen\":\"resumen estructurado en Markdown, máximo 700 palabras, con: población, contexto, problema, objetivos o ideas clave, datos relevantes, restricciones y cualquier contenido que deba incluirse\"}. Usa solo lo que dice el documento; si algo no aparece escribe “No indicado”. No inventes.",true,parts);
+      S.brief=r.resumen;S.docName=ATT.name;
+      if(!typed){S.need=r.necesidad;$("need").value=S.need}
+    }
+    prog(4,"Diseñando nombre y calendario…");
+    const N=S.p.ses;
+    const j=await gem(`NECESIDAD: ${S.need}${S.brief?"\nDOCUMENTO ADJUNTO: "+S.brief:""}\nGRUPO: ${S.p.age}. SESIONES: ${N}. ZONA: ${S.p.zone} ${S.p.prov}. COMPONENTE ESPIRITUAL: ${S.p.spi}.\nDevuelve SOLO un JSON con la forma {"nombre":"nombre creativo","lema":"lema corto","calendario":[{"n":1,"titulo":"","tema":"","dimension":"","resultado":""}]} con exactamente ${N} sesiones, en progresión lógica: confianza y pertenencia al inicio, profundización en el medio, proyección y compromiso al final.`,true);
+    S.nombre=j.nombre;S.lema=j.lema;S.cal=j.calendario;S.title=j.nombre;
+    S.plan=planFor();save();
+  }catch(e){showErr(e.message+" Pulsa “Generar intervención completa” para intentarlo de nuevo.");$("go").disabled=false;return}
+  $("go").disabled=false;
+  await runPlan();
+}
+
+async function regen(i){
+  const s=S.secs[i];
+  if(s.key==="feria"||s.key==="agenda"||s.key==="hitos"){regenFx();return}
+  showErr("");prog(50,"Regenerando: "+s.title);
+  try{s.md=cleanMd(await gem(P[s.key](s.n)));if(s.key==="marco")s.title="Marco de la intervención";render();save();prog(100,"Sección regenerada.")}catch(e){showErr(e.message)}
+}
+
+/* ---------- Markdown mínimo ---------- */
+let EXP=null;
+const WL="________________________________________";
+function cleanMd(md){
+  const out=[];let run=0;
+  for(const l of String(md).split("\n")){
+    if(/^[\s\-_=*•.·–—]{4,}$/.test(l)&&/[\-_=*•.·–—]/.test(l)){run++;if(run<=3)out.push(WL);continue}
+    run=0;out.push(l.replace(/[_\-–—=.]{25,}/g,WL.slice(0,32)));
+  }
+  return out.join("\n");
+}
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>");
+/* ---------- Diagramas generados por la app (el texto se mide y se ajusta solo) ---------- */
+const DFONT="'Segoe UI',Roboto,Arial,sans-serif";
+const DCOL={a:["#E3ECE9","#0E6B7A","#12304A"],b:["#F2B01E","#B8860B","#12304A"],c:["#1E7F5C","#14583F","#FFFFFF"],d:["#FFFFFF","#8FA59C","#12304A"]};
+let _cv=null;
+function tw(t,sz,b){
+  try{_cv=_cv||document.createElement("canvas").getContext("2d");_cv.font=(b?"700 ":"400 ")+sz+"px "+DFONT;const w=_cv.measureText(t).width;if(w>0)return w*1.1}catch(e){}
+  return t.length*sz*0.6*1.1;
+}
+function wrapT(t,maxW,sz,b){
+  const out=[];let cur="";
+  for(let w of String(t==null?"":t).split(/\s+/).filter(Boolean)){
+    while(w.length>1&&tw(w,sz,b)>maxW){
+      let k=w.length-1;while(k>1&&tw(w.slice(0,k)+"-",sz,b)>maxW)k--;
+      if(cur){out.push(cur);cur=""}
+      out.push(w.slice(0,k)+"-");w=w.slice(k)}
+    const test=cur?cur+" "+w:w;
+    if(cur&&tw(test,sz,b)>maxW){out.push(cur);cur=w}else cur=test;
+  }
+  if(cur)out.push(cur);
+  return out.length?out:[""];
+}
+const x2=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function nodeLines(n,w){
+  const iw=w-20,L=[];let h=12;
+  if(n.i){L.push({t:String(n.i).slice(0,4),sz:22,b:0,y:h+18});h+=28}
+  wrapT(n.t,iw,15,1).forEach(t=>{L.push({t,sz:15,b:1,y:h+14});h+=19});
+  if(n.d){h+=3;wrapT(n.d,iw,13,0).forEach(t=>{L.push({t,sz:13,b:0,y:h+12});h+=17})}
+  return {L,h:h+10};
+}
+function drawNode(n,x,y,w,h,NL){
+  const c=DCOL[n.c]||DCOL.d,off=(h-NL.h)/2;
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.5"/>`;
+  NL.L.forEach(l=>{s+=`<text x="${x+w/2}" y="${(y+off+l.y).toFixed(1)}" text-anchor="middle" font-size="${l.sz}" font-weight="${l.b?700:400}" fill="${c[2]}">${x2(l.t)}</text>`});
+  return s;
+}
+const D_DEFS='<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0E6B7A"/></marker></defs>';
+const dLine=(x1,y1,x2,y2)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#0E6B7A" stroke-width="2" marker-end="url(#ah)"/>`;
+function dTitle(sp,W,P){
+  if(!sp.titulo)return {s:"",h:P};
+  const L=wrapT(sp.titulo,W-2*P,17,1);
+  return {s:L.map((t,i)=>`<text x="${W/2}" y="${P+16+i*22}" text-anchor="middle" font-size="17" font-weight="700" fill="#12304A">${x2(t)}</text>`).join(""),h:P+L.length*22+10};
+}
+function dDoc(body,H){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 ${Math.ceil(H)}" font-family="${DFONT}">${D_DEFS}${body}</svg>`}
+function dgFlujo(sp){
+  const W=640,P=16,gx=36,gy=34;
+  const pasos=(sp.pasos||[].concat(...(sp.filas||[]))).slice(0,8);
+  if(!pasos.length)return null;
+  const n=pasos.length;
+  let per=sp.filas?Math.min(4,Math.max(...sp.filas.map(r=>r.length))):(n<=3?n:n===4?2:3);
+  per=Math.max(1,per);
+  const w=Math.min((W-2*P-(per-1)*gx)/per,per===1?380:999);
+  const T=dTitle(sp,W,P);let y=T.h,s=T.s,prev=null;
+  for(let r=0;r<n;r+=per){
+    const row=pasos.slice(r,r+per),NLs=row.map(p=>nodeLines(p,w)),h=Math.max(...NLs.map(q=>q.h));
+    const tot=row.length*w+(row.length-1)*gx,x0=(W-tot)/2;
+    row.forEach((p,i)=>{const x=x0+i*(w+gx);s+=drawNode(p,x,y,w,h,NLs[i]);if(i<row.length-1)s+=dLine(x+w+3,y+h/2,x+w+gx-3,y+h/2)});
+    if(prev){const a=prev.x+prev.w/2,b=x0+w/2,m=prev.y+prev.h+gy/2;s+=`<path d="M${a} ${prev.y+prev.h} V${m} H${b} V${y-3}" fill="none" stroke="#0E6B7A" stroke-width="2" marker-end="url(#ah)"/>`}
+    prev={x:x0+(row.length-1)*(w+gx),y,w,h};y+=h+gy;
+  }
+  return dDoc(s,y-gy+P);
+}
+function dEdge(c,d,bw,bh,pad){const dx=d.x-c.x,dy=d.y-c.y,t=Math.min(dx?(bw/2+pad)/Math.abs(dx):1e9,dy?(bh/2+pad)/Math.abs(dy):1e9);return {x:c.x+dx*t,y:c.y+dy*t}}
+function dgCiclo(sp){
+  const pasos=(sp.pasos||[]).slice(0,6),n=pasos.length;
+  if(n<3)return dgFlujo(sp);
+  const W=640,P=16,bw=n>=5?150:170,NLs=pasos.map(p=>nodeLines(p,bw)),bh=Math.max(...NLs.map(q=>q.h));
+  const Rx=(W-2*P-bw)/2,Ry=Math.max(n===3?(bh+36)/1.5:n===4?bh*0.9+14:n===5?(bh+34)/1.118:bh+34,80);
+  const T=dTitle(sp,W,P),cx=W/2,cy=T.h+Ry+bh/2;
+  const C=pasos.map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return {x:cx+Rx*Math.cos(a),y:cy+Ry*Math.sin(a)}});
+  let s=T.s;
+  for(let i=0;i<n;i++){const a=dEdge(C[i],C[(i+1)%n],bw,bh,4),b=dEdge(C[(i+1)%n],C[i],bw,bh,6);if(Math.hypot(a.x-b.x,a.y-b.y)>14)s+=dLine(a.x,a.y,b.x,b.y)}
+  pasos.forEach((p,i)=>{s+=drawNode(p,C[i].x-bw/2,C[i].y-bh/2,bw,bh,NLs[i])});
+  if(sp.centro){wrapT(sp.centro,Math.min(150,Rx*0.9),15,1).forEach((t,i,A)=>{s+=`<text x="${cx}" y="${(cy+(i-(A.length-1)/2)*19+5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#0E6B7A">${x2(t)}</text>`})}
+  return dDoc(s,cy+Ry+bh/2+P);
+}
+function dgCols(sp){
+  const cols=(sp.columnas||[]).slice(0,3);if(!cols.length)return null;
+  const W=640,P=16,gap=14,n=cols.length,w=(W-2*P-(n-1)*gap)/n;
+  const info=cols.map(c=>{
+    const H=wrapT(c.t,w-20,15,1),items=(c.items||[]).slice(0,6).map(it=>wrapT(it,w-34,13,0));
+    return {H,items,hh:H.length*19+18,bh:items.reduce((a,l)=>a+l.length*17+7,0)+12};
+  });
+  const hh=Math.max(...info.map(q=>q.hh)),bh=Math.max(...info.map(q=>q.bh));
+  const T=dTitle(sp,W,P);let s=T.s;
+  cols.forEach((c,i)=>{
+    const x=P+i*(w+gap),y=T.h,col=DCOL[c.c]||DCOL.a,q=info[i];
+    s+=`<rect x="${x}" y="${y+hh-10}" width="${w}" height="${bh+10}" rx="10" fill="#fff" stroke="${col[1]}" stroke-width="1.5"/>`;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10" fill="${col[0]}" stroke="${col[1]}" stroke-width="1.5"/><rect x="${x+0.75}" y="${y+hh-12}" width="${w-1.5}" height="12" fill="${col[0]}"/><line x1="${x}" y1="${y+hh}" x2="${x+w}" y2="${y+hh}" stroke="${col[1]}" stroke-width="1.5"/>`;
+    q.H.forEach((t,k)=>{s+=`<text x="${x+w/2}" y="${y+(hh-q.H.length*19)/2+k*19+14}" text-anchor="middle" font-size="15" font-weight="700" fill="${col[2]}">${x2(t)}</text>`});
+    let yy=y+hh+10;
+    q.items.forEach(L=>{L.forEach((t,k)=>{s+=`<text x="${x+(k?24:12)}" y="${yy+13+k*17}" font-size="13" fill="#12304A">${k?"":"• "}${x2(t)}</text>`});yy+=L.length*17+7});
+  });
+  return dDoc(s,T.h+hh+bh+P);
+}
+function dgBlock(code){
+  const bad='<p><small>(El diagrama no se pudo mostrar. Usa “Regenerar” en esta sección.)</small></p>';
+  let sp;try{sp=JSON.parse(code.trim())}catch(e){return bad}
+  let s=null;try{s=sp.tipo==="ciclo"?dgCiclo(sp):sp.tipo==="columnas"?dgCols(sp):dgFlujo(sp)}catch(e){}
+  return s?svgBlock(s):bad;
+}
+/* ---------- Ficha en formato Feria de intervenciones 2026 ---------- */
+const FX={coral:"#EF5B45",mango:"#F4B21B",blue:"#2C56D5",slate:"#454A5E",navy:"#12306A",cream:"#F8F1EB",sky:"#7DB8D6",line:"#D9CFC6"};
+function feriaBlock(code){
+  const bad='<p><small>(El bloque no se pudo mostrar. Usa “Regenerar” en esta sección.)</small></p>';
+  let d;try{d=JSON.parse(code.trim().replace(/,\s*([}\]])/g,"$1"))}catch(e){return bad}
+  try{
+    const t=v=>esc(String(v==null?"":v)),arr=v=>Array.isArray(v)?v:[];
+    const V=d.vista||{},hasV=!!d.vista,ag=arr(d.agenda),hs=arr(d.hitos),rg=arr(d.registros),N=(S.p&&S.p.ses)||12;
+    const parts=[hasV,ag.length>0,hs.length>0,rg.length>0].filter(Boolean).length;
+    const sub=(n,sm,force)=>(force||parts>1)?`<div style="margin:20px 0 8px;color:${FX.blue};font-size:19px;font-weight:700">${n}${sm?` <span style="font-weight:400;color:${FX.navy}">${sm}</span>`:""}</div>`:"";
+    const box=(bg,tt,body)=>`<table class="fx" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 8px"><tr><td style="background:${bg};color:#ffffff;padding:9px 12px;border-radius:8px"><b style="font-size:11px">${tt}</b><br>${t(body)}</td></tr></table>`;
+    const lab=(ic,tt,body)=>`<div style="color:${FX.blue};font-weight:700;font-size:13px;margin:11px 0 2px">${ic} ${tt}</div><div style="font-size:14px">${body}</div>`;
+    const th=c=>`<td style="background:${FX.navy};color:#ffffff;padding:6px 8px;font-weight:700;font-size:12px">${c}</td>`;
+    const bd=`border-bottom:1px solid ${FX.line}`;
+    let h=`<div style="background:${FX.cream};border-radius:12px;padding:16px;margin:8px 0;color:${FX.navy}">`;
+    if(hasV){
+      h+=sub("VISTA RÁPIDA","DE INTERVENCIÓN",true);
+      h+=`<table class="fx fx2" width="100%" cellspacing="0" cellpadding="0"><tr><td width="38%" valign="top" style="padding-right:14px">`;
+      h+=`<div style="font-size:22px;font-weight:700;color:${FX.coral};line-height:1.15">${t(S.nombre)}</div><div style="color:${FX.blue};font-size:12px;margin:2px 0 12px">${t(S.lema)}</div>`;
+      h+=box(FX.coral,/Pastores|Personal|Líderes|Familias|embarazadas|cuidadores/i.test((S.p&&S.p.age)||"")?"RESULTADO EN LOS PARTICIPANTES":"RESULTADO DE NIÑOS Y JÓVENES",V.resultado)+box(FX.mango,"ÁREA DE RESULTADO",V.area).replace("color:#ffffff","color:"+FX.navy)+box(FX.blue,"CATEGORÍA DE NECESIDADES",V.categoria)+box(FX.slate,"GRUPO META",V.grupo);
+      h+=`</td><td valign="top"><div style="border-left:4px solid ${FX.coral};padding-left:10px"><b style="font-size:15px">OBJETIVO PRINCIPAL</b><br>${t(V.objetivo)}</div>`;
+      h+=`<div style="margin-top:14px;font-size:16px"><b>FORMA DE IMPLEMENTACIÓN</b></div>`;
+      h+=lab("⏱","TIEMPO",t(V.tiempo))+lab("👥","CANTIDAD DE PARTICIPANTES POR GRUPO",t(V.participantes))+lab("📍","LUGAR DE IMPLEMENTACIÓN",t(V.lugar));
+      h+=lab("📚","MATERIALES DISPONIBLES","<ul style='margin:2px 0;padding-left:20px'>"+arr(V.materiales).map(m=>`<li>${t(m)}</li>`).join("")+"</ul>");
+      h+=lab("💲","ORIENTACIÓN PRESUPUESTARIA",t(V.presupuesto));
+      h+=`</td></tr></table>`;
+      const cal=arr(S.cal);
+      if(cal.length){
+        h+=sub("RECORRIDO","DEL PROGRAMA",true);
+        h+=`<table class="fx" width="100%" cellspacing="0" cellpadding="0" style="font-size:13px"><tr>${["#","Sesión","Dimensión","Resultado de aprendizaje"].map(th).join("")}</tr>`;
+        cal.forEach((c,i)=>{h+=`<tr><td style="padding:6px 8px;${bd};font-weight:700;color:${FX.coral}">${t(c.n||i+1)}</td><td style="padding:6px 8px;${bd}"><b>${t(c.titulo)}</b>${c.tema?`<br><span style="color:#5B6F7D;font-size:12px">${t(c.tema)}</span>`:""}</td><td style="padding:6px 8px;${bd}">${t(c.dimension)}</td><td style="padding:6px 8px;${bd}">${t(c.resultado)}</td></tr>`});
+        h+=`</table>`;
+      }
+    }
+    if(ag.length){
+      let acc=0;
+      h+=sub("AGENDA","DE ENCUENTRO");
+      if(parts===1)h+=`<div style="font-size:13px;color:#5B6F7D;margin:0 0 8px">Estructura tipo que se repite en cada encuentro; cada sesión detalla el contenido de sus bloques.</div>`;
+      h+=`<table class="fx" width="100%" cellspacing="0" cellpadding="0" style="font-size:14px"><tr>${["Tiempo","Minutos","Actividad"].map(th).join("")}</tr>`;
+      ag.forEach(a=>{const m=Number(a.min)||0;h+=`<tr><td style="padding:6px 8px;${bd};color:${FX.blue};white-space:nowrap">${acc}–${acc+m} min</td><td style="padding:6px 8px;${bd};font-weight:700">${m}</td><td style="padding:6px 8px;${bd}">${t(a.t)}</td></tr>`;acc+=m});
+      h+=`<tr><td colspan="3" style="padding:6px 8px;font-weight:700">Total: ${acc} minutos${S.p&&S.p.dur&&acc!==Number(S.p.dur)?` (la duración configurada es de ${S.p.dur} min; ajusta la agenda)`:""}</td></tr></table>`;
+    }
+    if(hs.length){
+      h+=sub("Hitos","de la intervención");
+      hs.forEach((x,i)=>{
+        h+=`<div style="margin:0 0 12px ${i*22}px;border-left:5px solid ${FX.sky};padding-left:12px"><b style="font-size:15px">${t(x.fase)}</b> <b style="font-size:14px;color:${FX.blue}">· ${t(x.titulo)}</b>`+arr(x.items).map(it=>`<div style="font-size:14px;margin:2px 0">☐ ${t(it)}</div>`).join("")+`</div>`;
+      });
+    }
+    if(rg.length){
+      const cols=["Inicial",...Array.from({length:N},(_,i)=>String(i+1)),"Final"];
+      const qc=q=>/particip|joven|niñ/i.test(q)?FX.coral:/iglesia|fcp/i.test(q)?FX.blue:FX.mango;
+      h+=sub("Calendario de registros","de monitoreo y evaluación");
+      h+=`<div style="overflow-x:auto"><table class="fx" width="100%" cellspacing="0" cellpadding="0" style="font-size:12px"><tr>${th("Registro")}${th("Quién")}${cols.map(c=>`<td style="background:${FX.navy};color:#ffffff;padding:5px 3px;font-weight:700;text-align:center">${c}</td>`).join("")}</tr>`;
+      rg.forEach(r=>{
+        const c=qc(String(r.quien||"")),cu=arr(r.cuando).map(Number);
+        h+=`<tr><td style="padding:5px 7px;${bd}">${t(r.t)}${r.nota?`<br><span style="color:#5B6F7D;font-size:11px">${t(r.nota)}</span>`:""}</td><td style="padding:5px 7px;${bd};color:${c};font-weight:700">${t(r.quien)}</td>`+cols.map((_,i)=>`<td style="text-align:center;${bd};color:${c};font-size:15px">${cu.includes(i)?"●":""}</td>`).join("")+`</tr>`;
+      });
+      h+=`</table></div>`;
+    }
+    if(arr(d.notas).length)h+=`<div style="margin-top:10px;font-size:13px"><b>Notas</b><ul style="margin:3px 0;padding-left:20px">${arr(d.notas).map(n=>`<li>${t(n)}</li>`).join("")}</ul></div>`;
+    if(arr(d.porVerificar).length)h+=`<div style="margin-top:8px;font-size:12px;color:#8A4B00"><b>Por verificar por el equipo:</b> ${arr(d.porVerificar).map(t).join("; ")}</div>`;
+    return h+`</div>`;
+  }catch(e){return bad}
+}
+function svgClean(code,fixed){
+  const m=code.match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;
+  let doc;
+  try{doc=new DOMParser().parseFromString(m[0].replace(/<svg(?![^>]*xmlns=)/i,'<svg xmlns="http://www.w3.org/2000/svg"'),"image/svg+xml")}catch(e){return null}
+  if(doc.querySelector("parsererror"))return null;
+  const svg=doc.documentElement;
+  if(!svg||svg.nodeName.toLowerCase()!=="svg")return null;
+  svg.querySelectorAll("script,foreignObject,iframe,image,use,animate,set,animateTransform").forEach(n=>n.remove());
+  [svg,...svg.querySelectorAll("*")].forEach(n=>{[...n.attributes].forEach(a=>{const k=a.name.toLowerCase(),v=a.value;if(k.startsWith("on")||k==="href"||k.endsWith(":href")||/javascript:/i.test(v)||/url\s*\(\s*['"]?(?!#)/i.test(v))n.removeAttribute(a.name)})});
+  let vb=(svg.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+  if(vb.length!==4||vb.some(isNaN)||vb[2]<=0||vb[3]<=0){vb=[0,0,640,360];svg.setAttribute("viewBox","0 0 640 360")}
+  const w=620,h=Math.round(620*vb[3]/vb[2]);
+  if(fixed){svg.setAttribute("width",w);svg.setAttribute("height",h)}
+  else{svg.removeAttribute("width");svg.removeAttribute("height")}
+  return {svg:new XMLSerializer().serializeToString(svg),w,h};
+}
+function svgBlock(code){
+  if(EXP){const r=svgClean(code,true);if(!r)return "";EXP.push(r);return `<p><img src="file:///C:/g${EXP.length}.png" width="${r.w}" height="${r.h}" alt="Gráfico"></p>`}
+  const r=svgClean(code,false);
+  return r?'<figure class="gf">'+r.svg+"</figure>":'<p><small>(El gráfico no se pudo mostrar. Usa “Regenerar” en esta sección.)</small></p>';
+}
+function svgToPng(i){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=i.w*2;c.height=i.h*2;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/png").split(",")[1])}catch(e){res(null)}};im.onerror=()=>res(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(i.svg)})}
+function md2html(md){
+  const L=cleanMd(md).split("\n"),o=[];let list=null,tbl=null;
+  const close=()=>{if(list){o.push(list==="q"?"</blockquote>":"</"+list+">");list=null}if(tbl){o.push("</tbody></table>");tbl=null}};
+  for(let i=0;i<L.length;i++){
+    const l=L[i];let m;
+    if(/^\s*```/.test(l)||/^\s*<svg/i.test(l)){
+      const fence=/^\s*```/.test(l),buf=[];let j=fence?i+1:i;
+      if(fence){while(j<L.length&&!/^\s*```/.test(L[j]))buf.push(L[j++])}
+      else{while(j<L.length){buf.push(L[j]);if(/<\/svg>/i.test(L[j]))break;j++}}
+      i=j;close();const code=buf.join("\n");
+      const lang=fence?l.replace(/^\s*```/,"").trim().toLowerCase():"svg";
+      if(lang==="feria"||/"vista"\s*:/.test(code))o.push(feriaBlock(code));else if(/<svg/i.test(code))o.push('<p><small>(Gráfico de una versión anterior, sin ajuste de texto. Usa “Regenerar” en esta sección para obtener uno bien ajustado.)</small></p>');else if(lang==="diagrama"||/"tipo"\s*:/.test(code))o.push(dgBlock(code));else o.push("<pre>"+esc(code)+"</pre>");continue}
+    if(/^\s*\|.*\|\s*$/.test(l)){
+      if(/^\s*\|[\s:|-]+\|\s*$/.test(l))continue;
+      const cells=l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+      if(!tbl){close();tbl=1;o.push("<table><thead><tr>"+cells.map(c=>"<th>"+inl(c)+"</th>").join("")+"</tr></thead><tbody>")}
+      else o.push("<tr>"+cells.map(c=>"<td>"+inl(c)+"</td>").join("")+"</tr>");
+      continue}
+    if(tbl)close();
+    if((m=l.match(/^(#{1,4})\s+(.*)/))){close();const k=Math.min(m[1].length+1,5);o.push(`<h${k}>${inl(m[2])}</h${k}>`)}
+    else if((m=l.match(/^\s*>\s?(.*)/))){if(list!=="q"){close();list="q";o.push("<blockquote>")}if(m[1].trim())o.push("<p>"+inl(m[1].replace(/^[-*]\s+/,"• "))+"</p>")}
+    else if((m=l.match(/^\s*[-*•]\s+(.*)/))){if(list!=="ul"){close();list="ul";o.push("<ul>")}o.push("<li>"+inl(m[1])+"</li>")}
+    else if((m=l.match(/^\s*\d+[.)]\s+(.*)/))){if(list!=="ol"){close();list="ol";o.push("<ol>")}o.push("<li>"+inl(m[1])+"</li>")}
+    else if(/^_{10,}$/.test(l.trim())){close();o.push('<div class="wl"></div>')}
+    else if(!l.trim()){close()}
+    else{close();o.push("<p>"+inl(l)+"</p>")}
+  }
+  close();return o.join("");
+}
+
+/* ---------- Interfaz ---------- */
+function banner(){
+  if(running||!S.plan||S.secs.length>=S.plan.length)return "";
+  return `<div class="sec-card" style="border-left-color:var(--leaf)"><div class="sec-head"><h3>Generación incompleta: ${S.secs.length} de ${S.plan.length} partes listas</h3><button data-resume="1">Retomar generación</button></div></div>`;
+}
+function render(){
+  const out=$("out"),bn=banner()+updBanner();
+  if(!S.secs.length){out.innerHTML=bn+'<div class="empty">'+(S.need?"Generando…":"Escribe una necesidad y pulsa “Generar intervención completa”. La generación tarda varios minutos porque cada sesión se redacta por separado.")+"</div>";return}
+  let h=bn+`<div class="export"><span>Exportar</span>
+  <button data-x="pdf:guia">Guía en PDF</button><button data-x="pdf:manual">Manual en PDF</button><button data-x="pdf:todo">Todo en PDF</button>
+  <button class="sec" data-x="doc:guia">Guía en Word</button><button class="sec" data-x="doc:manual">Manual en Word</button><button class="sec" data-x="doc:todo">Todo en Word</button>${S.secs.some(s=>s.key==="feria")||!S.cal.length?"":'<button class="sec" data-feria="1">Agregar ficha Feria 2026</button>'}</div>
+  ${S.secs.some(s=>s.key==="feria")?"":`<h2 style="margin:0 0 4px">${esc(S.nombre)}</h2><p style="margin:0 0 16px;color:var(--mut)">${esc(S.lema)}</p>`}`;
+  S.secs.forEach((s,i)=>{
+    h+=`<article class="sec-card ${s.group==="manual"?"manual":""}"><div class="sec-head"><h3>${esc(s.title)}<span class="tag">${s.group==="manual"?"Manual":"Guía"}</span></h3><div><button class="sec" data-e="${i}">Editar</button><button class="sec" data-r="${i}">Regenerar</button></div></div>
+    <div class="md" id="v${i}">${md2html(s.md)}</div></article>`});
+  out.innerHTML=h;
+}
+$("out").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.resume!==undefined)runPlan();
+  else if(b.dataset.feria!==undefined)actualizar();
+  else if(b.dataset.upd!==undefined)actualizar();
+  else if(b.dataset.x){const[f,g]=b.dataset.x.split(":");exportDoc(f,g)}
+  else if(b.dataset.r!==undefined)regen(+b.dataset.r);
+  else if(b.dataset.e!==undefined){
+    const i=+b.dataset.e,v=$("v"+i);
+    if(b.textContent==="Editar"){v.innerHTML=`<textarea class="edit" id="t${i}"></textarea>`;$("t"+i).value=S.secs[i].md;b.textContent="Listo"}
+    else{S.secs[i].md=$("t"+i).value;v.innerHTML=md2html(S.secs[i].md);b.textContent="Editar";save()}}
+});
+$("go").addEventListener("click",generate);
+
+/* ---------- Copia de seguridad de proyectos ---------- */
+function exportProjs(){
+  const l=load()||mem;
+  if(!l.length){showErr("No hay proyectos guardados para exportar.");return}
+  showErr("");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"generador-intervenciones",v:1,proyectos:l})],{type:"application/json"}));
+  a.download="proyectos-intervenciones.json";document.body.appendChild(a);a.click();a.remove();
+}
+async function importProjs(f){
+  try{
+    const d=JSON.parse(await f.text());
+    const ps=Array.isArray(d.proyectos)?d.proyectos:(Array.isArray(d)?d:null);
+    if(!ps||!ps.length||!ps.every(p=>p&&p.id&&Array.isArray(p.secs)))throw new Error("El archivo no es una copia válida de proyectos.");
+    const l=load()||mem;
+    ps.forEach(p=>{const k=l.findIndex(x=>x.id===p.id);if(k>=0)l[k]=p;else l.unshift(p)});
+    try{localStorage.setItem("gi_proyectos",JSON.stringify(l))}catch(e){mem=l}
+    listProjs();showErr("");prog(100,"Se importaron "+ps.length+" proyecto(s). Ábrelos en “Proyectos guardados”.");
+  }catch(e){showErr(e instanceof SyntaxError?"El archivo no es una copia válida de proyectos.":(e.message||"No se pudo importar."))}
+}
+$("pexp").addEventListener("click",exportProjs);
+$("pimpb").addEventListener("click",()=>$("pimp").click());
+$("pimp").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)importProjs(f)});
+
+/* ---------- Documento adjunto ---------- */
+let ATT=null;
+async function docxText(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf);
+  let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("El archivo .docx no es válido.");
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));
+    if(name==="word/document.xml"){
+      const start=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true);
+      const data=u.subarray(start,start+csz);
+      let xml;
+      if(method===0)xml=new TextDecoder().decode(data);
+      else xml=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+      return xml.replace(/<\/w:p>/g,"\n").replace(/<w:tab\/>/g,"\t").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/\n{3,}/g,"\n\n").trim();
+    }
+    p+=46+nl+el+cl;
+  }
+  throw new Error("No se encontró texto en el documento Word.");
+}
+$("file").addEventListener("change",async e=>{
+  const f=e.target.files[0];ATT=null;showErr("");
+  if(!f){$("attx").style.display="none";return}
+  try{
+    if(f.size>12*1024*1024)throw new Error("El archivo pesa más de 12 MB. Usa uno más liviano o pega el texto importante en la idea.");
+    let ext=f.name.toLowerCase().split(".").pop();
+    const T={"application/pdf":"pdf","image/png":"png","image/jpeg":"jpg","image/webp":"webp","text/plain":"txt","text/markdown":"md","text/csv":"csv","text/html":"html","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx"};
+    if(!/^(pdf|docx|txt|md|csv|html|htm|png|jpg|jpeg|webp)$/.test(ext)&&T[f.type])ext=T[f.type];
+    if(ext==="docx")ATT={name:f.name,kind:"text",text:(await docxText(await f.arrayBuffer())).slice(0,120000)};
+    else if(["txt","md","csv","html","htm"].includes(ext))ATT={name:f.name,kind:"text",text:(await f.text()).slice(0,120000)};
+    else if(ext==="pdf"||["png","jpg","jpeg","webp"].includes(ext)){
+      const mime=ext==="pdf"?"application/pdf":ext==="png"?"image/png":ext==="webp"?"image/webp":"image/jpeg";
+      const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("No se pudo leer el archivo."));r.readAsDataURL(f)});
+      ATT={name:f.name,kind:"inline",mime,b64};
+    }else throw new Error("Formato no admitido. Usa PDF, Word (.docx), texto, Markdown o imagen. Los .doc antiguos se deben guardar primero como .docx.");
+    if(ATT.kind==="text"&&!ATT.text.trim())throw new Error("No se encontró texto en el documento.");
+    $("attx").style.display="inline-block";
+  }catch(err){ATT=null;e.target.value="";$("attx").style.display="none";showErr(err.message)}
+});
+$("attx").addEventListener("click",()=>{ATT=null;$("file").value="";$("attx").style.display="none"});
+
+/* ---------- Guardado local ---------- */
+function load(){try{return JSON.parse(localStorage.getItem("gi_proyectos")||"[]")}catch(e){return null}}
+let mem=[];
+function save(){
+  if(!S.title)return;
+  const l=load()||mem;const k=l.findIndex(p=>p.id===S.id);
+  if(k>=0)l[k]=S;else l.unshift(S);
+  try{localStorage.setItem("gi_proyectos",JSON.stringify(l))}catch(e){mem=l}
+  listProjs();
+}
+function listProjs(){
+  const l=load()||mem;const el=$("projs");
+  el.innerHTML=l.length?"":"<small>Aún no hay proyectos guardados.</small>";
+  l.forEach(p=>{const d=document.createElement("div");d.className="proj";
+    d.innerHTML=`<button title="Abrir">${esc(p.title||"Sin título")}</button><button title="Eliminar" aria-label="Eliminar">✕</button>`;
+    d.children[0].onclick=()=>{if(running){showErr("Espera a que termine la generación en curso.");return}S=p;S.secs.forEach(x=>x.md=cleanMd(x.md));$("need").value=p.need;render();prog(100,"Proyecto abierto.");showErr("")};
+    d.children[1].onclick=()=>{if(!confirm("¿Eliminar este proyecto guardado?"))return;const n=(load()||mem).filter(x=>x.id!==p.id);try{localStorage.setItem("gi_proyectos",JSON.stringify(n))}catch(e){mem=n}listProjs()};
+    el.appendChild(d)});
+}
+try{$("key").value=localStorage.getItem("gi_key")||"";$("model").value=localStorage.getItem("gi_model")||"gemini-2.5-flash"}catch(e){}
+$("key").addEventListener("change",()=>{try{localStorage.setItem("gi_key",$("key").value)}catch(e){}});
+$("model").addEventListener("change",()=>{try{localStorage.setItem("gi_model",$("model").value)}catch(e){}});
+listProjs();
+
+/* ---------- Exportar ---------- */
+function buildDoc(g){
+  const secs=S.secs.filter(s=>g==="todo"||s.group===g);
+  const label=g==="guia"?"Guía del facilitador":g==="manual"?"Manual del participante":"Guía y manual completos";
+  const css=`body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#12304A}h1{font-size:26pt;color:#0E6B7A}h2{font-size:17pt;color:#12304A;border-bottom:2px solid #F2B01E;padding-bottom:3px}h3{font-size:13pt;color:#0E6B7A}h4,h5{font-size:11pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px 6px;vertical-align:top;font-size:10pt}th{background:#E3ECE9}.pb{page-break-before:always}.wl{border-bottom:1px solid #777;height:24pt}blockquote{border-left:4px solid #F2B01E;background:#FFF6DB;padding:4pt 10pt;margin:8pt 0}figure{margin:10pt 0;text-align:center}figure svg{max-width:100%;height:auto}img{max-width:100%}.cover{text-align:center;padding-top:200px}@page{margin:2cm}`;
+  let h=`<div class="cover"><h1>${esc(S.nombre)}</h1><p style="font-size:14pt">${esc(S.lema)}</p><p style="font-size:16pt"><b>${label}</b></p><p>${esc(S.p.age)} · ${S.p.ses} sesiones · ${esc(S.p.zone)}${S.p.prov?" · "+esc(S.p.prov):""}</p></div>`;
+  h+=`<div class="pb"><h2>Contenido</h2><ol>${secs.map(s=>"<li>"+esc(s.title)+"</li>").join("")}</ol></div>`;
+  secs.forEach(s=>{h+=`<div class="pb"><h2>${esc(s.title)}</h2>${md2html(s.md)}</div>`});
+  return {css,body:h,label};
+}
+async function exportDoc(fmt,g){
+  EXP=fmt==="doc"?[]:null;
+  let r;try{r=buildDoc(g)}finally{}
+  const imgs=EXP||[];EXP=null;
+  const {css,body,label}=r;
+  const name=(S.nombre||"intervencion").replace(/[^\w\-áéíóúñÁÉÍÓÚÑ ]/g,"").trim().replace(/\s+/g,"-")+"-"+g;
+  if(fmt==="doc"){
+    const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(label)}</title><style>${css}</style></head><body>${body}</body></html>`;
+    let blob;
+    if(!imgs.length)blob=new Blob(["\ufeff"+html],{type:"application/msword"});
+    else{
+      const pngs=await Promise.all(imgs.map(svgToPng));
+      const bd="----=_NextPart_"+Date.now().toString(16);
+      const wrap=t=>t.replace(/.{76}/g,"$&\r\n");
+      let m=`MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${bd}"; type="text/html"\r\n\r\n--${bd}\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/documento.htm\r\n\r\n${wrap(btoa(unescape(encodeURIComponent(html))))}\r\n`;
+      pngs.forEach((p,i)=>{if(p)m+=`--${bd}\r\nContent-Type: image/png\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/g${i+1}.png\r\n\r\n${wrap(p)}\r\n`});
+      m+=`--${bd}--\r\n`;
+      blob=new Blob([m],{type:"application/msword"});
+    }
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name+".doc";document.body.appendChild(a);a.click();a.remove();
+  }else{
+    const w=window.open("","_blank");
+    if(!w){showErr("El navegador bloqueó la ventana de impresión. Permite ventanas emergentes e inténtalo de nuevo.");return}
+    w.document.write(`<html><head><meta charset="utf-8"><title>${esc(name)}</title><style>${css}</style></head><body>${body}</body></html>`);
+    w.document.close();w.focus();setTimeout(()=>w.print(),400);
+  }
+}
+</script>
+<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
